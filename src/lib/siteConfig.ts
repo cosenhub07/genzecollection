@@ -48,11 +48,11 @@ export const siteConfig = {
       { label: "Contact & Location", href: "/pages/contact-us" },
     ],
     policies: [
-      { label: "Shipping policy", href: "/pages/shipping-policy" },
-      { label: "Exchange policy", href: "/pages/return-and-exchange-policy" },
-      { label: "Refund policy", href: "/pages/return-and-exchange-policy" },
-      { label: "Privacy policy", href: "/pages/privacy-policy" },
-      { label: "Terms of service", href: "/pages/terms-of-service" },
+      { label: "Privacy Policy", href: "/pages/privacy-policy" },
+      { label: "Terms & Conditions", href: "/pages/terms-of-service" },
+      { label: "Refund & Cancellation Policy", href: "/pages/return-and-exchange-policy" },
+      { label: "Shipping Policy", href: "/pages/shipping-policy" },
+      { label: "Contact Us", href: "/pages/contact-us" },
     ],
   },
 };
