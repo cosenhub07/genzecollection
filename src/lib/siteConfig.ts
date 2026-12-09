@@ -15,8 +15,8 @@ export const siteConfig = {
     phone: "+91 99786 56723",
     secondaryPhone: "+91 70414 89150",
     owners: [
-      { name: "Javed Shaikh", phone: "+91 70414 89150", raw: "917041489150" },
-      { name: "Sameer Pathan", phone: "+91 99786 56723", raw: "919978656723" },
+      { name: "Customer Helpline", phone: "+91 70414 89150", raw: "917041489150" },
+      { name: "Support Team", phone: "+91 99786 56723", raw: "919978656723" },
     ],
     email: "genze.surat@gmail.com",
     address: "Shop No. 3, First Floor, Bajali Complex, Near IDFC Bank, Kim, Surat.",

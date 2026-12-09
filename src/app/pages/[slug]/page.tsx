@@ -84,7 +84,7 @@ const PRIVACY_POLICY: PolicyPageData = {
     },
     {
       h: "8. Grievance Officer & Privacy Contact",
-      p: `For any privacy questions, data deletion requests, or complaints, contact our Grievance Officer (Sameer Pathan) at ${EMAIL} or WhatsApp/Call ${WA_DISPLAY}. We acknowledge all requests within 24 hours and resolve them within 7 business days.`,
+      p: `For any privacy questions, data deletion requests, or complaints, contact our Grievance Desk (Support Team) at ${EMAIL} or WhatsApp/Call ${WA_DISPLAY}. We acknowledge all requests within 24 hours and resolve them within 7 business days.`,
     },
   ],
 };
@@ -252,14 +252,14 @@ const CONTACT_US: PolicyPageData = {
     {
       h: "2. Customer Support & Order Desk",
       bullets: [
-        `Official WhatsApp Orders & Support: ${WA_DISPLAY} (Fastest response — usually within 15–30 minutes during store hours).`,
-        `Store Contacts: Sameer Pathan (${WA_DISPLAY}) | Javed Shaikh (${ALT_PHONE}).`,
+        `Support Team (WhatsApp & Orders): ${WA_DISPLAY} (Fastest response — usually within 15–30 minutes during store hours).`,
+        `Customer Helpline: ${ALT_PHONE} (For sizing, store directions, and general assistance).`,
         `Official Email: ${EMAIL} (For order issues, invoices, brand collaborations, and bulk/wholesale inquiries).`,
       ],
     },
     {
       h: "3. Grievance Redressal Officer (Indian E-Commerce Compliance)",
-      p: `In accordance with the Information Technology Act, 2000 and Consumer Protection (E-Commerce) Rules, 2020, our designated Grievance Officer is Sameer Pathan (${BRAND}, ${ADDRESS} | Email: ${EMAIL} | Phone: ${WA_DISPLAY}). All escalations are acknowledged within 24 hours and resolved within 7 business days.`,
+      p: `In accordance with the Information Technology Act, 2000 and Consumer Protection (E-Commerce) Rules, 2020, our designated Grievance Desk is managed by the Support Team (${BRAND}, ${ADDRESS} | Email: ${EMAIL} | Support Team: ${WA_DISPLAY}). All escalations are acknowledged within 24 hours and resolved within 7 business days.`,
     },
   ],
 };

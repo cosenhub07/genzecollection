@@ -140,9 +140,9 @@ export default async function HomePage() {
             </strong>
             <p>Shop No. 3, First Floor, Bajali Complex, Near IDFC Bank, Kim, Surat.</p>
             <p style={{ marginTop: "6px", color: "var(--grey)" }}>
-              Javed Shaikh: <a href="tel:+917041489150" style={{ textDecoration: "underline" }}>+91 70414 89150</a>
+              Customer Helpline: <a href="tel:+917041489150" style={{ textDecoration: "underline" }}>+91 70414 89150</a>
               {" · "}
-              Sameer Pathan: <a href="tel:+919978656723" style={{ textDecoration: "underline" }}>+91 99786 56723</a>
+              Support Team: <a href="tel:+919978656723" style={{ textDecoration: "underline" }}>+91 99786 56723</a>
             </p>
           </div>
         </div>
