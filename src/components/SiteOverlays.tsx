@@ -92,8 +92,8 @@ export function SiteOverlays() {
         aria-label="Navigation menu"
       >
         <div className="drawer-head">
-          <Link href="/" onClick={() => setNavOpen(false)}>
-            <img className="logo" src={siteConfig.logoSrc} alt={siteConfig.brandName} height={24} />
+          <Link href="/" className="drawer-mark" onClick={() => setNavOpen(false)}>
+            <img className="logo" src={siteConfig.logoSrc} alt={siteConfig.brandName} />
           </Link>
           <button
             type="button"
@@ -104,26 +104,97 @@ export function SiteOverlays() {
             &times;
           </button>
         </div>
+
         <div className="drawer-body">
-          <nav>
+          {/* Quick Search Trigger */}
+          <div className="drawer-search-wrap">
+            <button
+              type="button"
+              className="drawer-search-btn"
+              onClick={() => {
+                setNavOpen(false);
+                setSearchOpen(true);
+              }}
+            >
+              <span>Search jackets, shirts, baggy jeans...</span>
+              <span aria-hidden="true">&#8981;</span>
+            </button>
+          </div>
+
+          {/* Primary Collections */}
+          <div className="drawer-label">Shop Collections</div>
+          <nav aria-label="Collections">
             <ul className="drawer-nav">
-              {siteConfig.navLinks.map((item) => (
-                <li key={item.href + item.label}>
-                  <Link href={item.href} onClick={() => setNavOpen(false)}>
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
+              {siteConfig.navLinks
+                .filter((item) => item.href !== "/pages/contact-us")
+                .map((item) => {
+                  const isCombo = item.href.includes("combo");
+                  const isAll = item.href === "/collections/all";
+                  return (
+                    <li key={item.href + item.label}>
+                      <Link
+                        href={item.href}
+                        className="drawer-nav-link"
+                        onClick={() => setNavOpen(false)}
+                      >
+                        <span className="drawer-nav-text">
+                          {item.label}
+                          {isAll && <span className="drawer-pill">NEW</span>}
+                          {isCombo && <span className="drawer-pill drawer-pill-accent">SAVE</span>}
+                        </span>
+                        <span className="drawer-nav-arrow" aria-hidden="true">&#8250;</span>
+                      </Link>
+                    </li>
+                  );
+                })}
             </ul>
           </nav>
-          <div style={{ padding: "24px 0 8px", borderTop: "1px solid var(--line)", marginTop: "20px", fontSize: "13px", color: "var(--grey)" }}>
-            <p>{siteConfig.fullName}</p>
-            <p style={{ marginTop: "8px" }}>
-              <a href={waHref} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline" }}>
-                WhatsApp: {siteConfig.contact.phone}
-              </a>
-            </p>
-          </div>
+
+          {/* Help & Order Links */}
+          <div className="drawer-label" style={{ marginTop: "8px" }}>Orders &amp; Support</div>
+          <nav aria-label="Support">
+            <ul className="drawer-subnav">
+              <li>
+                <Link href="/track" onClick={() => setNavOpen(false)}>
+                  <span>Track Your Order</span>
+                  <span className="drawer-nav-arrow" aria-hidden="true">&#8250;</span>
+                </Link>
+              </li>
+              <li>
+                <Link href="/pages/contact-us" onClick={() => setNavOpen(false)}>
+                  <span>Visit Our Shop / Contact Us</span>
+                  <span className="drawer-nav-arrow" aria-hidden="true">&#8250;</span>
+                </Link>
+              </li>
+              <li>
+                <Link href="/pages/return-and-exchange-policy" onClick={() => setNavOpen(false)}>
+                  <span>Refund &amp; 7-Day Exchange Policy</span>
+                  <span className="drawer-nav-arrow" aria-hidden="true">&#8250;</span>
+                </Link>
+              </li>
+              <li>
+                <Link href="/pages/shipping-policy" onClick={() => setNavOpen(false)}>
+                  <span>Shipping &amp; Delivery Policy</span>
+                  <span className="drawer-nav-arrow" aria-hidden="true">&#8250;</span>
+                </Link>
+              </li>
+            </ul>
+          </nav>
+        </div>
+
+        {/* Sticky Drawer Footer */}
+        <div className="drawer-foot">
+          <a
+            href={waHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="drawer-wa-cta"
+          >
+            WhatsApp Us &middot; {siteConfig.contact.phone}
+          </a>
+          <p className="drawer-meta">
+            {siteConfig.brandName} &mdash; {siteConfig.tagline} &middot; {siteConfig.contact.city}
+          </p>
         </div>
       </aside>
 
