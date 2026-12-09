@@ -415,14 +415,14 @@ export default function AdminPage() {
           </p>
           <form onSubmit={handleLogin} style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
             <div className="sh-field">
-              <label htmlFor="adminPin">Store Admin PIN (default: 2018)</label>
+              <label htmlFor="adminPin">Admin Password</label>
               <input
                 id="adminPin"
                 className="sh-input"
                 type="password"
                 value={pin}
                 onChange={(e) => setPin(e.target.value)}
-                placeholder="2018"
+                placeholder="Enter admin password"
                 autoFocus
               />
             </div>
