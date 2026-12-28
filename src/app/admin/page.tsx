@@ -145,6 +145,13 @@ export default function AdminPage() {
   // Order detail drawer
   const [orderFilter, setOrderFilter] = useState<"ALL" | "UNFULFILLED" | "PAID" | "PENDING">("ALL");
   const [selectedOrder, setSelectedOrder] = useState<DbOrder | null>(null);
+  const [shippingOrder, setShippingOrder] = useState(false);
+  const [orderActionMsg, setOrderActionMsg] = useState<{ type: "info" | "success" | "error"; text: string } | null>(null);
+
+  useEffect(() => {
+    setOrderActionMsg(null);
+    setShippingOrder(false);
+  }, [selectedOrder?.id]);
 
   // Discount creation
   const [newCode, setNewCode] = useState("");
@@ -1491,24 +1498,39 @@ export default function AdminPage() {
                     <button
                       type="button"
                       className="sh-btn sh-btn-primary"
+                      disabled={shippingOrder}
                       onClick={async () => {
+                        setShippingOrder(true);
+                        setOrderActionMsg({ type: "info", text: "Creating Shiprocket shipment & AWB..." });
                         flash("Creating Shiprocket shipment & AWB...");
-                        const res = await fetch("/api/shipping/create-shipment", {
-                          method: "POST",
-                          headers: { "Content-Type": "application/json" },
-                          body: JSON.stringify({ orderId: selectedOrder.id }),
-                        });
-                        const d = await res.json();
-                        if (res.ok && d.order) {
-                          setSelectedOrder(d.order);
-                          setOrders((prev) => prev.map((o) => (o.id === d.order.id ? d.order : o)));
-                          flash(`Shipped via ${d.shipment?.courierName || "Shiprocket"} (AWB: ${d.shipment?.awbCode || "Created"})`);
-                        } else {
-                          flash(d.error || "Could not create Shiprocket shipment.");
+                        try {
+                          const res = await fetch("/api/shipping/create-shipment", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ orderId: selectedOrder.id }),
+                          });
+                          const d = await res.json().catch(() => ({}));
+                          if (res.ok && d.order) {
+                            setSelectedOrder(d.order);
+                            setOrders((prev) => prev.map((o) => (o.id === d.order.id ? d.order : o)));
+                            const msg = `Shipped via ${d.shipment?.courierName || "Shiprocket"} (AWB: ${d.shipment?.awbCode || "Created"})`;
+                            setOrderActionMsg({ type: "success", text: msg });
+                            flash(msg);
+                          } else {
+                            const errMsg = d.error || `Could not create Shiprocket shipment (HTTP ${res.status}).`;
+                            setOrderActionMsg({ type: "error", text: errMsg });
+                            flash(errMsg);
+                          }
+                        } catch (err) {
+                          const errMsg = err instanceof Error ? err.message : "Network error while creating shipment.";
+                          setOrderActionMsg({ type: "error", text: errMsg });
+                          flash(errMsg);
+                        } finally {
+                          setShippingOrder(false);
                         }
                       }}
                     >
-                      Ship via Shiprocket
+                      {shippingOrder ? "Creating Shipment..." : "Ship via Shiprocket"}
                     </button>
                   )}
 
@@ -1565,6 +1587,36 @@ export default function AdminPage() {
                     </button>
                   )}
                 </div>
+
+                {orderActionMsg && (
+                  <div
+                    style={{
+                      padding: "10px 12px",
+                      borderRadius: "8px",
+                      fontSize: "12.5px",
+                      background:
+                        orderActionMsg.type === "error"
+                          ? "#fef2f2"
+                          : orderActionMsg.type === "success"
+                            ? "#ecfdf5"
+                            : "#f3f4f6",
+                      color:
+                        orderActionMsg.type === "error"
+                          ? "#b91c1c"
+                          : orderActionMsg.type === "success"
+                            ? "#047857"
+                            : "#374151",
+                      border:
+                        orderActionMsg.type === "error"
+                          ? "1px solid #fecaca"
+                          : orderActionMsg.type === "success"
+                            ? "1px solid #a7f3d0"
+                            : "1px solid #e5e7eb",
+                    }}
+                  >
+                    {orderActionMsg.text}
+                  </div>
+                )}
               </div>
             </div>
           </div>

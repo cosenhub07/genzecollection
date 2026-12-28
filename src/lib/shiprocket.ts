@@ -143,10 +143,36 @@ export interface OrderForShipment {
   }>;
 }
 
+let cachedPickupLocation = "";
+
+export async function getDefaultPickupLocation(): Promise<string> {
+  if (cachedPickupLocation) return cachedPickupLocation;
+  try {
+    const res = await srFetch("/settings/company/pickup", { method: "GET" });
+    const data = await res.json();
+    const list = (data?.data?.shipping_address ?? []) as Array<{
+      pickup_location?: string;
+      status?: number;
+      is_primary_location?: number;
+    }>;
+    const active = list.find((a) => a.is_primary_location === 1 && a.pickup_location)
+      || list.find((a) => a.status === 2 && a.pickup_location)
+      || list.find((a) => a.pickup_location);
+    if (active?.pickup_location) {
+      cachedPickupLocation = String(active.pickup_location).trim();
+      return cachedPickupLocation;
+    }
+  } catch {
+    // Fallback below
+  }
+  return "Home";
+}
+
 export async function createShiprocketShipment(
   order: OrderForShipment,
-  pickupLocation = "Primary"
+  pickupLocation?: string
 ) {
+  const resolvedPickup = (pickupLocation || "").trim() || (await getDefaultPickupLocation());
   const nameParts = (order.customer_name || "Customer").trim().split(/\s+/);
   const firstName = nameParts[0] || "Customer";
   const lastName = nameParts.slice(1).join(" ") || ".";
@@ -155,7 +181,7 @@ export async function createShiprocketShipment(
   const orderPayload = {
     order_id: order.order_number,
     order_date: new Date(order.created_at).toISOString().slice(0, 16).replace("T", " "),
-    pickup_location: pickupLocation,
+    pickup_location: resolvedPickup,
     billing_customer_name: firstName,
     billing_last_name: lastName,
     billing_address: order.shipping_address || order.customer_city || "Address",
@@ -187,7 +213,14 @@ export async function createShiprocketShipment(
   const createData = await createRes.json();
 
   if (!createRes.ok || !createData?.shipment_id) {
-    throw new Error(createData?.message || "Shiprocket order creation failed");
+    const errDetails =
+      createData?.errors && typeof createData.errors === "object"
+        ? Object.entries(createData.errors)
+            .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(", ") : String(v)}`)
+            .join(" | ")
+        : "";
+    const msg = [createData?.message, errDetails].filter(Boolean).join(" — ");
+    throw new Error(msg || "Shiprocket order creation failed");
   }
 
   const shiprocketOrderId = String(createData.order_id || "");
