@@ -2,25 +2,43 @@ import { NextResponse } from "next/server";
 import { getShiprocketConfig } from "@/lib/shiprocket";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 
+export async function GET() {
+  return NextResponse.json({ ok: true, service: "shiprocket-webhook" });
+}
+
 export async function POST(request: Request) {
   try {
     const cfg = getShiprocketConfig();
     if (cfg.webhookToken) {
-      const token = request.headers.get("x-api-key") || "";
+      const token = (request.headers.get("x-api-key") || "").trim();
       if (token !== cfg.webhookToken) {
         return NextResponse.json({ error: "Invalid webhook token" }, { status: 401 });
       }
     }
 
-    const payload = await request.json();
+    const rawBody = (await request.text()).trim();
+    if (!rawBody) {
+      return NextResponse.json({ ok: true, test: true });
+    }
+
+    let payload: Record<string, unknown>;
+    try {
+      payload = JSON.parse(rawBody) as Record<string, unknown>;
+    } catch {
+      return NextResponse.json({ ok: true, ignored: "Non-JSON test payload" });
+    }
+
+    const scans = Array.isArray(payload.scans)
+      ? (payload.scans as Array<{ location?: string; activity?: string }>)
+      : [];
     const orderNumber = String(payload.order_id || "").trim();
     const awb = String(payload.awb || "").trim();
     const currentStatus = String(payload.current_status || payload.shipment_status || "")
       .trim()
       .toUpperCase();
-    const location = String(payload.current_location || payload.scans?.[0]?.location || "").trim();
+    const location = String(payload.current_location || scans[0]?.location || "").trim();
     const description = String(
-      payload.scans?.[0]?.activity || payload.current_status || "Shipment status updated"
+      scans[0]?.activity || payload.current_status || "Shipment status updated"
     ).trim();
 
     if (!orderNumber && !awb) {
